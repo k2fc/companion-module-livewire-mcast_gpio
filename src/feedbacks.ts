@@ -1,41 +1,51 @@
 import type ModuleInstance from './main.js'
 
 export type FeedbacksSchema = {
-	sample_feedback: {
+	pin_state: {
 		type: 'boolean'
 		options: {
-			num: number
+			lpid: number
+			pin: number
 		}
 	}
 }
-
 export function UpdateFeedbacks(self: ModuleInstance): void {
 	self.setFeedbackDefinitions({
-		sample_feedback: {
-			name: 'Example Feedback',
+		pin_state: {
 			type: 'boolean',
+			name: 'GPIO Pin State',
+			description: 'Change button style based on a specific Livewire GPIO Pin',
 			defaultStyle: {
-				bgcolor: 0xff0000,
+				bgcolor: 0xffffff,
 				color: 0x000000,
 			},
 			options: [
 				{
-					id: 'num',
 					type: 'number',
-					label: 'Test',
-					default: 5,
-					min: 0,
-					max: 10,
-					clampValues: true, // If value is outside the min/max, clamp it to the min/max instead of rejecting the input
+					label: 'Livewire Channel Number',
+					id: 'lpid',
+					default: 1,
+					min: 1,
+					max: 32767,
+				},
+				{
+					type: 'number',
+					label: 'Pin',
+					id: 'pin',
+					default: 1,
+					min: 1,
+					max: 5,
 				},
 			],
 			callback: (feedback) => {
-				console.log('Hello world!', feedback.options.num)
-				if (feedback.options.num > 5) {
-					return true
-				} else {
-					return false
+				const direction = self.config.devtype === 'console' ? 'gpi' : 'gpo'
+				const key = `${feedback.options.lpid}_${direction}_${feedback.options.pin}`
+				if (self.config.devtype === 'node' && !self.gpioState.has(key)) {
+					self.gpioState.set(key, 'high')
+					self.client?.readState(feedback.options.lpid, feedback.options.pin)
 				}
+				const currentState = self.gpioState.get(key)
+				return currentState === 'low'
 			},
 		},
 	})

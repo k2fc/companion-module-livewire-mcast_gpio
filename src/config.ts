@@ -1,27 +1,34 @@
-import { Regex, type SomeCompanionConfigField } from '@companion-module/base'
+import type { DropdownChoice, SomeCompanionConfigField } from '@companion-module/base'
+import type { GpioDeviceType } from './lwgpiocodec.js'
+import { getLocalInterfaceIPs } from './lwgpioclient.js'
 
 export type ModuleConfig = {
-	host: string
-	port: number
+	local_ip: string
+	devtype: GpioDeviceType
 }
 
 export function GetConfigFields(): SomeCompanionConfigField[] {
+	const localIpChoices: DropdownChoice[] = []
+	getLocalInterfaceIPs().forEach((elem) => localIpChoices.push({ id: elem, label: elem }))
 	return [
 		{
-			type: 'textinput',
-			id: 'host',
-			label: 'Target IP',
-			width: 8,
-			regex: Regex.IP,
+			type: 'dropdown',
+			id: 'devtype',
+			label: 'GPIO Device Type',
+			default: 'node',
+			width: 6,
+			choices: [
+				{ id: 'node', label: 'Node' },
+				{ id: 'console', label: 'Console' },
+			],
 		},
 		{
-			type: 'number',
-			id: 'port',
-			label: 'Target Port',
-			width: 4,
-			min: 1,
-			max: 65535,
-			default: 8000,
+			type: 'dropdown',
+			id: 'local_ip',
+			label: 'Local IP in Livewire Network',
+			default: 'Choose a local IP address... ',
+			width: 6,
+			choices: localIpChoices,
 		},
 	]
 }
