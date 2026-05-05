@@ -1,7 +1,9 @@
 import * as dgram from 'node:dgram'
 import { LwGpioCodec, type GpioDeviceType, type GpioMessage } from './lwgpiocodec.js'
+import type ModuleInstance from './main.js'
 import { networkInterfaces } from 'os'
 import type { Socket } from 'node:dgram'
+import { InstanceStatus } from '@companion-module/base'
 
 export type GpioCallback = (data: GpioMessage) => void
 
@@ -22,7 +24,13 @@ export default class LwGpioClient {
 	#listener: Socket | undefined
 	#sender: Socket | undefined
 	#state: boolean = false
-	constructor(localInterfaceIP: string, mode: GpioDeviceType, callback: GpioCallback, options?: object) {
+	constructor(
+		localInterfaceIP: string,
+		mode: GpioDeviceType,
+		instance: ModuleInstance,
+		callback: GpioCallback,
+		options?: object,
+	) {
 		options = options || {}
 		this.#config = {
 			...this.#config,
@@ -36,6 +44,9 @@ export default class LwGpioClient {
 			this.#listener = this.#startLwGpioServer()
 			this.#sender = this.#startLwGpioClient()
 			this.subscribeMulticast()
+			instance.updateStatus(InstanceStatus.Ok)
+		} else {
+			instance.updateStatus(InstanceStatus.ConnectionFailure)
 		}
 	}
 	#preStart = () => {

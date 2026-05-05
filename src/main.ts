@@ -89,8 +89,7 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 
 	private init_gpio(): void {
 		this.updateStatus(InstanceStatus.Connecting, 'Initializing Multicast GPIO...')
-		this.client = new LwGpioClient(this.config.local_ip, this.config.devtype, this.updateGpioState)
-		this.updateStatus(InstanceStatus.Ok)
+		this.client = new LwGpioClient(this.config.local_ip, this.config.devtype, this, this.updateGpioState)
 	}
 	// Return config fields for web config
 	getConfigFields(): SomeCompanionConfigField[] {
