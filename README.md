@@ -1,4 +1,6 @@
-# companion-module-[replace with module name]
+# companion-module-livewire-mcast_gpio
+
+This module allows sending and receiving multicast GPIO messages in an Axia Livewire Network allowing the use of Companion in lieu of a hardware studio guest control panel.
 
 See [HELP.md](./companion/HELP.md) and [LICENSE](./LICENSE)
 
