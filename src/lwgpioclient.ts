@@ -5,6 +5,10 @@ import { networkInterfaces } from 'os'
 import type { Socket } from 'node:dgram'
 import { InstanceStatus } from '@companion-module/base'
 
+/**
+ * Multicast client - adapted from sACN library by Asher Robinson for Disco Pixel Productions
+ * GitHub @asherrobinson
+ */
 export type GpioCallback = (data: GpioMessage) => void
 
 const MCAST_GPIO_ADDR = '239.192.255.4'
@@ -165,9 +169,5 @@ export default class LwGpioClient {
 
 export function getLocalInterfaceIPs(): string[] {
 	// @ts-expect-error idk
-	return Object.values(networkInterfaces()).reduce(
-		(r, list) =>
-			r.concat(list.reduce((rr, i) => rr.concat((i.family === 'IPv4' && !i.internal && i.address) || []), [])),
-		[],
-	)
+	return Object.values(networkInterfaces()).reduce((r, list) => r.concat(list.reduce((rr, i) => rr.concat(i.family === "IPv4" && !i.internal && i.address || []), [])), []);
 }
